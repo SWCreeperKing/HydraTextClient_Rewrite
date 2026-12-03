@@ -230,7 +230,17 @@ public partial class TrackerPage : Control
     {
         if (!RawCircleItems.ContainsKey(circle)) RawCircleItems[circle] = [.. items.Select(i => i.ItemId)];
 
-        CircleItems[circle] = $"{string.Join(", ", items.Skip(TrackedCount).Select(item => item.GetEffectText()))}";
+        var newItems = items
+                      .Skip(TrackedCount)
+                      .GroupBy(item => item.UID)
+                      .Select(g =>
+                           {
+                               var first = g.First();
+                               var count = g.Count();
+                               return count > 1 ? $"{first.GetEffectText()} (x{count})" : first.GetEffectText();
+                           }
+                       );
+        CircleItems[circle] = $"{string.Join(", ", newItems)}";
         Entry.ItemsQueued.Enqueue((circle, [.. items.Select(item => item.ItemId)]));
         TrackedCount = items.Length;
     }
