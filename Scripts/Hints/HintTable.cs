@@ -236,7 +236,10 @@ public partial class HintTable : TextTable
                     Order(current, hint => GetOrderSlot(hint.ReceivingPlayer), option.IsDescending, isFirst),
                     hint => hint.ReceivingPlayer, option.IsDescending, isFirst
                 ),
-                "Item" => Order(current, hint => hint.SortNumber(), option.IsDescending, isFirst),
+                "Item" => Order(
+                    Order(current, hint => hint.SortNumber(), option.IsDescending, isFirst), hint => hint.ItemName,
+                    option.IsDescending, isFirst
+                ),
                 "Finding Player" => Order(
                     Order(current, hint => GetOrderSlot(hint.FindingPlayer), option.IsDescending, isFirst),
                     hint => hint.FindingPlayer, option.IsDescending, isFirst
@@ -288,8 +291,8 @@ public partial class HintTable : TextTable
         };
     }
 
-    public static IOrderedEnumerable<Hint> Order(IOrderedEnumerable<Hint> arr, Func<Hint, int> compare, bool descending,
-        bool first)
+    public static IOrderedEnumerable<Hint> Order<T>(IOrderedEnumerable<Hint> arr, Func<Hint, T> compare,
+        bool descending, bool first)
     {
         if (first) return !descending ? arr.OrderBy(compare) : arr.OrderByDescending(compare);
         return !descending ? arr.ThenBy(compare) : arr.ThenByDescending(compare);
@@ -297,10 +300,14 @@ public partial class HintTable : TextTable
 
     public int GetOrderSlot(int slot)
     {
-        if (!ConnectionController.HasLeaderClient) return _MiscPlayer;
-        var player = ConnectionController.LeaderClient!.PlayerNames[slot];
-        if (ConnectionController.IsConnected(player)) return _IsConnected;
-        return SlotView.ContainsSlot(player) ? _ContainsSlot : _MiscPlayer;
+        try
+        {
+            if (!ConnectionController.HasLeaderClient) return _MiscPlayer;
+            var player = ConnectionController.LeaderClient!.PlayerNames[slot];
+            if (ConnectionController.IsConnected(player)) return _IsConnected;
+            return SlotView.ContainsSlot(player) ? _ContainsSlot : _MiscPlayer;
+        }
+        catch { return _MiscPlayer; } // index out of bounds?
     }
 
     public int InLogic(Hint hint)

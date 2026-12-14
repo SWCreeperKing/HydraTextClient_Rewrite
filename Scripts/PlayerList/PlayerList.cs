@@ -33,20 +33,20 @@ public partial class PlayerList : MarginContainer
                 {
                     var text = result.Data[0].Text.Replace("\r", "");
                     if (!text.StartsWith("Player Status on team")) return;
-                    var msg = text.Split('\n').Skip(1).Select(line =>
-                        {
-                            var start = line.LastIndexOf('(') + 1;
-                            var end = line.LastIndexOf(')');
-                            var counter = line[start..end].Split('/');
-                            return (count: int.Parse(counter[0]), max: int.Parse(counter[1]));
-                        }
-                    ).ToArray();
 
-                    for (var i = 0; i < msg.Length; i++)
+                    string[] rawMsgs = [.. text.Split('\n').Skip(1).Where(s => s.Contains('('))];
+                    for (var i = 1; i < rawMsgs.Length && i < client.PlayerNames.Length;
+                         i++) // starts at 1 to skip server
                     {
-                        var player = client.PlayerNames[i + 1];
-                        var (count, max) = msg[i];
-                        ConnectionController.UpdateCheckCount(player, count, max);
+                        var line = rawMsgs[i - 1];
+                        var start = line.LastIndexOf('(') + 1;
+                        var end = line.LastIndexOf(')');
+                        var counter = line[start..end].Split('/');
+                        var player = client.PlayerNames[i];
+                        ConnectionController.UpdateCheckCount(
+                            player, int.Parse(counter[0]),
+                            int.Parse(counter[1])
+                        );
                     }
                 }
                 catch (ArgumentOutOfRangeException) { }
@@ -81,7 +81,7 @@ public partial class PlayerList : MarginContainer
         }
 
         var leader = ConnectionController.LeaderClient!;
-        var statuses = leader.PlayerStates[1..];
+        var statuses = leader.PlayerStates[1..]; // start at 1 to skip server :p
         var newList = Items is null;
         Items ??= new PlayerItem[statuses.Length];
         CheckFunctions ??= new Action<string, int, int>[statuses.Length];
