@@ -171,6 +171,14 @@ popup/item_2/id = 2
 popup/item_3/text = "All Checks & Goaled"
 popup/item_3/id = 3
 
+[node name="VSeparator8" type="VSeparator" parent="VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1729523892]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1948202646]
+layout_mode = 2
+text = "Refresh Sorting"
+script = ExtResource("6_28ygy")
+
 [node name="HSeparator2" type="HSeparator" parent="VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer" unique_id=1650162209]
 layout_mode = 2
 
@@ -235,3 +243,4 @@ offset_transform_enabled = true
 [connection signal="pressed" from="VBoxContainer/Button" to="." method="CallAddNew"]
 [connection signal="item_selected" from="VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer3/OptionButton" to="." method="ChangeLeader"]
 [connection signal="value_changed" from="VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2/ScaleBox" to="." method="ChangePortraitScale"]
+[connection signal="pressed" from="VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/Button" to="." method="ReOrganizeSlots"]

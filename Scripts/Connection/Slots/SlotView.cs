@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Archipelago.MultiClient.Net.Enums;
 using Godot;
 using HydraTextClient.Scripts.Controllers;
 using HydraTextClient.Scripts.Utility;
@@ -14,6 +15,7 @@ public partial class SlotView : MarginContainer
     public static SlotView Singleton;
     private const string UseStrictSearch = "Connection/SlotsMenu/useStrictSearch"; // bool
     private const string SearchType = "Connection/SlotsMenu/searchType"; // int
+    private const string FilterType = "Connection/SlotsMenu/filterType"; // int
 
     [ExportGroup("Internal")] [Export] private HFlowContainer MainSlotContainer;
     [Export] private HFlowContainer SubSlotContainer;
@@ -135,6 +137,7 @@ public partial class SlotView : MarginContainer
 
         var searchText = SlotSearch.Text.Trim();
         var searchType = SaveType<int>.Load(SearchType, 0);
+        var filterType = SaveType<int>.Load(FilterType, 3);
         var results = Portraits.Keys.Order().Select(rawSlot =>
             {
                 var slot = rawSlot;
@@ -172,7 +175,29 @@ public partial class SlotView : MarginContainer
                 }
                 else isSub = true;
 
-                if (keepMain) isSub = false;
+                if (!keepMain) return (rawSlot, isSub);
+
+                isSub = false;
+                var realSlotName = mw.GetSlotName(rawSlot);
+                var checkedCount = mw.CheckCountsChecked[realSlotName];
+                var checkCount = mw.CheckCounts[realSlotName];
+                var slotNumber = leader is not null ? leader.PlayerNames.IndexOf(realSlotName) : -1;
+                var isGoaled = leader is not null
+                               && slotNumber is not -1
+                               && leader.PlayerStates[slotNumber] is ArchipelagoClientState.ClientGoal;
+
+                switch (filterType)
+                {
+                    case 1 when checkCount is not 0: // all
+                        isSub = checkedCount == checkCount; break;
+                    case 2 when slotNumber is not -1: // goal
+                        isSub = isGoaled; break;
+                    case 3: // all and goal
+                        isSub = checkCount is not 0 && checkedCount == checkCount;
+                        isSub = isSub && slotNumber is not -1 && isGoaled;
+                        break;
+                }
+
                 return (rawSlot, isSub);
             }
         ).ToArray();
