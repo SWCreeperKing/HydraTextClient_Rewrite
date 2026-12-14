@@ -50,7 +50,7 @@ public partial class MapLoader : Control
     public List<Maps> MapsList = [];
     public TabStructure Structure;
     public Dictionary<string, TabStatusContainer> MapTabs = [];
-    public TabIndicators TabIndicatorData = new TabIndicators();
+    public TabIndicators TabIndicatorData;
     public List<MapNavigator> MapNavigators = [];
     public List<LocationGrouping> LocationGroups = [];
     public Action<MapLoader> ExitEvent;
@@ -417,11 +417,26 @@ public partial class MapLoader : Control
             var missing = Client is not null ? [.. HoveredMapLocation.OrderedLocations.Where(Client.IsMissingLocation)]
                 : HoveredMapLocation.OrderedLocations;
 
+            if (Page is not null)
+            {
+                missing =
+                [
+                    .. missing
+                      .OrderBy(s => !Page.LocationNamesInLogic.Contains(s))
+                      .ThenBy(s => s, StringComparer.Ordinal)
+                      .Select(s => $"[color={(Page.LocationNamesInLogic.Contains(s)
+                          ? ColorIdConstants.ColorConstant.InLogic.Color().ToHtml() :
+                          ColorIdConstants.ColorConstant.NotInLogic.Color().ToHtml())}]{s}[/color]"
+                       )
+                ];
+            }
+
             switch (missing.Length)
             {
                 case 0: return;
                 case > 10: missing = [.. missing[.. 10], "Too many to display"]; break;
             }
+
             StringBuilder sb = new();
             foreach (var loc in missing.Where(loc => loc.Trim() is not ""))
             {
