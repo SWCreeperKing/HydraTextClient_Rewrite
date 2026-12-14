@@ -15,6 +15,7 @@ public partial class CreateSlot : WindowSetter
     [Export] private OptionButton GameImages;
     [Export] private CodeEdit SlotCommands;
     [Export] private Texture2D UnknownImage;
+    private string LastSlotName;
 
     public override void _Ready()
     {
@@ -46,6 +47,7 @@ public partial class CreateSlot : WindowSetter
         var data = SaveType<SlotGameData>.Load(slotName, new SlotGameData());
 
         SlotName.Text = slotName;
+        LastSlotName = slotName;
         var mwName = ConnectionController.GetMultiworldName(slotName);
         if (mwName != slotName) WorldSlotName.Text = mwName;
         WorldPassword.Text = ConnectionController.GetMultiworldPassword(slotName, true);
@@ -68,6 +70,7 @@ public partial class CreateSlot : WindowSetter
         SaveType<SlotGameData>.Save(data.Name, data, true);
         ConnectionController.SetMultiworldName(data.Name, WorldSlotName.Text);
         ConnectionController.SetMultiworldPassword(data.Name, WorldPassword.Text);
+        if (data.Name.Trim() != LastSlotName) SaveType<SlotGameData>.Delete(LastSlotName);
         Close();
     }
 
@@ -79,6 +82,7 @@ public partial class CreateSlot : WindowSetter
 
     public void Clear()
     {
+        LastSlotName = "";
         SlotName.Text = "";
         WorldSlotName.Text = "";
         WorldPassword.Text = "";
