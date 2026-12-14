@@ -12,7 +12,7 @@
 
 - Run from source
   - still might need [.NET 10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-  - download [godot 4.8 dev 4 .NET Version](https://godotengine.org/article/dev-snapshot-godot-4-8-dev-4/)
+  - download [godot 4.8 .NET Version](https://godotengine.org/download/)
   - download source code as zip
     - (i think you need to unzip it /shrug)
   - in godot, import project from the source folder downloaded
