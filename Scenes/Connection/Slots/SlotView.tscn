@@ -244,4 +244,5 @@ offset_transform_enabled = true
 [connection signal="pressed" from="VBoxContainer/Button" to="." method="CallAddNew"]
 [connection signal="item_selected" from="VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer3/OptionButton" to="." method="ChangeLeader"]
 [connection signal="value_changed" from="VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2/ScaleBox" to="." method="ChangePortraitScale"]
+[connection signal="item_selected" from="VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer4/OptionButton" to="." method="ReOrganizeSlots"]
 [connection signal="pressed" from="VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/Button" to="." method="ReOrganizeSlots"]

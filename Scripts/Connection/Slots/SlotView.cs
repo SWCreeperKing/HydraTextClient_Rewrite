@@ -29,6 +29,8 @@ public partial class SlotView : MarginContainer
 
     [Signal] public delegate void AddNewPortraitEventHandler();
 
+    [Signal] public delegate void PortraitUpdatedEventHandler();
+
     private FuzzySearch SearchAlg = new();
     private Dictionary<string, SlotPortrait> Portraits = [];
     private string[] OrderedSlots = [];
@@ -50,11 +52,20 @@ public partial class SlotView : MarginContainer
             Portraits[key].QueueFree();
             Portraits.Remove(key);
         };
-        ConnectionController.OnClientConnection += (_, _, _) => CallDeferred("ReOrganizeSlots");
-        ConnectionController.OnClientConnection += (_, _, _) => CallDeferred("UpdateLeaderBox");
+        ConnectionController.OnClientConnection += (_, client, _) =>
+        {
+            CallDeferred("ReOrganizeSlots");
+            CallDeferred("UpdateLeaderBox");
+            client.OnPlayerStateChanged += i =>
+            {
+                if (i != client.PlayerSlot) return;
+                CallDeferred("ReOrganizeSlots");
+            };
+        };
         ConnectionController.OnClientRemoved += (_, _, _) => CallDeferred("ReOrganizeSlots");
         ConnectionController.OnClientRemoved += (_, _, _) => CallDeferred("UpdateLeaderBox");
         ConnectionController.OnClientLeaderChanged += (_, _) => CallDeferred("UpdateLeaderBox");
+        PortraitUpdated += () => CallDeferred("ReOrganizeSlots");
         SaveType<string>.AddIndividualEvent("CurrentMultiworld", _ => ReOrganizeSlots());
 
         ReOrganizeSlots();
@@ -126,6 +137,8 @@ public partial class SlotView : MarginContainer
         SaveType<double>.Save("Connection/SlotsMenu/PortraitScale", scale, false);
         foreach (var slot in Portraits.Values) slot.SetScale(scale);
     }
+
+    public void ReOrganizeSlots(int _) => ReOrganizeSlots();
 
     public void ReOrganizeSlots()
     {
@@ -227,5 +240,5 @@ public partial class SlotView : MarginContainer
     public void CallAddNew() => EmitSignalAddNewPortrait();
     public static SlotPortrait Portrait(string name) => Singleton.Portraits[name];
     public static void SetPortraitStatus(string name, ConnectionStatus status) => Portrait(name).SetStatus(status);
-
+    public static void EmitPortraitUpdated() => Singleton.EmitSignalPortraitUpdated();
 }

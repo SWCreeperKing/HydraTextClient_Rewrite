@@ -104,7 +104,7 @@ public partial class PlayerList : MarginContainer
             }
 
 
-            if (statuses[i] == ClientGoal) { Items[i].HasGoaled(); }
+            if (statuses[i] == ClientGoal) Items[i].HasGoaled();
             else
                 Items[i].SetConnected(
                     statuses[i] switch

@@ -256,6 +256,7 @@ public partial class SlotPortrait : TextureRect
                     }, 1
                 ); break;
         }
+        SlotView.EmitPortraitUpdated();
     }
 
     private void UpdateCheckCount(int count, int max)
@@ -273,6 +274,7 @@ public partial class SlotPortrait : TextureRect
         CheckCountPanel.Visible = true;
         CheckCountLabel.Text = $"{count:###,##0}/{max:###,##0}";
         CheckProgressBar.Value = (float)count / max;
+        SlotView.EmitPortraitUpdated();
     }
 
     public void SetShowSlotNames(bool show) => SlotNameBacker.Visible = !show;
