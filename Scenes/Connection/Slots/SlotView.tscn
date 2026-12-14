@@ -33,6 +33,7 @@ Controls = {
 "PortLabelHeight": NodePath("../VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer/ScaleBox2"),
 "PortraitScale": NodePath("../VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2/ScaleBox"),
 "SlotsNotConnectedFolder": NodePath("../VBoxContainer/MarginContainer/ScrollContainer/VBoxContainer/FoldableContainer"),
+"filterType": NodePath("../VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer4/OptionButton"),
 "searchType": NodePath("../VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer2/OptionButton"),
 "showCounts": NodePath("../VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/CheckBox2"),
 "showNames": NodePath("../VBoxContainer/FoldableContainer/MarginContainer/VBoxContainer/HBoxContainer/CheckBox"),
