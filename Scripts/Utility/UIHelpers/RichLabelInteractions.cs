@@ -11,6 +11,7 @@ public abstract partial class RichLabelInteractions : RichTextLabel
     public override void _EnterTree()
     {
         if (MetaAdded) return;
+        Threaded = true;
         MetaAdded = true;
         MouseFilter = MouseFilterEnum.Pass;
         TextureFilter = TextureFilterEnum.Nearest;

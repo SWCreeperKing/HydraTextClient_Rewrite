@@ -26,7 +26,7 @@ public class EmoteEffect : MessageParserEffect
 
         label.PushContext();
         label.PushHint($"emote {args[0]}");
-        label.AddImage(img, 20, 20);
+        label.AddImage(img, 0, 1, heightUnit: RichTextLabel.ImageUnit.Em);
         label.PopContext();
     }
 

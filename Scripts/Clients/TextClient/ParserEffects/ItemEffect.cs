@@ -75,6 +75,7 @@ public class ItemEffect : MessageParserEffect
                 label.PushBgcolor(flags.GetBgColorFromItemFlag());
             }
         }
+        
         label.ApplyCompiledPrintableObjs(
             SaveType<string>.Load(SaveId, Default).CompileRichText(
                 new Dictionary<string, Action<RichTextLabel, string[]>>
@@ -85,7 +86,7 @@ public class ItemEffect : MessageParserEffect
                             args[0], args[1], _ => reloadFunction(), out var isFallback
                         );
                         if (isFallback && SaveType<bool>.Load(FallbackSaveId, false)) return;
-                        l.AddImage(img, 0, 20);
+                        l.AddImage(img, 0, 1, heightUnit: RichTextLabel.ImageUnit.Em);
                     },
                     ["name"] = (l, _) => l.AddText(args[1]),
                 }, false
