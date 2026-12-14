@@ -31,6 +31,7 @@ public static class GlobalThemeSettings
     public const string HorizontalSpacing = "Theme/Global/HorizontalSpacing";
     public const string GlobalFontSize = "Theme/Global/FontSize";
     public const string ApDir = "Main/ArchipelagoFolder";
+    public const string CircleTrackerFile = "Main/ArchipelagoFolder/CircleTrackerDir";
     public const string AlwaysOnTop = "Main/AlwaysOnTop";
     public const string DisplayNewItemsPopup = "Main/NewItemsPopupDisplay";
     public const string ClearDataOnFullDisconnect = "Main/NewItemsPopupDisplay";
@@ -80,6 +81,7 @@ public static class GlobalThemeSettings
             "Main Settings", tab =>
             {
                 tab.AddBrowseFile("Set Archipelago Folder", ApDir, FileDialog.FileModeEnum.OpenDir, [])
+                   .AddLineEdit("Circle Tracker target", CircleTrackerFile, "ArchipelagoLauncherDebug", "DO NOT CHANGE UNLESS YOU KNOW WHAT YOU ARE DOING!!!")
                    .AddSeparator()
                    .AddSpinBox("Connection Timeout Timer (sec)", ServerTimeoutTime, 60)
                    .AddSeparator()

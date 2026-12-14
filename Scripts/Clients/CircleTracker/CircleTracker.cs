@@ -71,24 +71,21 @@ public partial class CircleTracker : Control
         if (!DoesApWorldExist(apDir, "tracker", true, out _)) return false;
 
         var page = TrackerScene.Instantiate<TrackerPage>();
+        var executable = SaveType<string>.Load(GlobalThemeSettings.CircleTrackerFile, "ArchipelagoLauncherDebug");
         HydraBridgeEntry entry;
-        try { entry = new HydraBridgeEntry(apDir, "ArchipelagoLauncherDebug", Clients[name], page); }
+        try { entry = new HydraBridgeEntry(apDir, executable, Clients[name], page); }
         catch (Exception e)
         {
-            MainController.ShowError($"Error with [{apDir}]", e);
+            MainController.ShowError($"Error with [{apDir}] or with [{apDir}/{executable}]", e);
             page.QueueFree();
             return false;
         }
 
         if (!entry.FileExists())
         {
-            try { entry = new HydraBridgeEntry(apDir, "ArchipelagoLauncher", Clients[name], page); }
-            catch (Exception e)
-            {
-                MainController.ShowError($"Error with [{apDir}]", e);
-                page.QueueFree();
-                return false;
-            }
+            MainController.ShowError($"File not found [{apDir}/{executable}]");
+            page.QueueFree();
+            return false;
         }
 
         if (!entry.FileExists())
@@ -191,19 +188,20 @@ public partial class CircleTracker : Control
                 {
                     MainController.ShowError("Could not find an appropriate download location for the bridge");
                     return;
-                };
+                }
+                ;
 
                 path = $"{worldDest}/HydraUTBridge.apworld";
             }
-            
+
             if (File.Exists(path)) File.Delete(path);
-            
+
             HttpClient client = new();
             var response = client.GetByteArrayAsync(
                                       $"{AutoUpdater.GithubReleasesPath}{MainController.GetVersion()}/HydraUTBridge.apworld"
                                   )
                                  .GetAwaiter().GetResult();
-            
+
             File.WriteAllBytes(path!, response);
         }
         catch (Exception e) { MainController.ShowError(e); }
