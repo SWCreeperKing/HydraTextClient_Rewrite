@@ -31,6 +31,7 @@ public partial class TextClient : Control
     public const string ShowGamePortraits = "TextClient/show_portraits";
     public const string ShowTimestamps = "TextClient/show_timestamps";
     public const string ShowGoaledItems = "TextClient/show_goaled_items";
+    public const string ShowGoaledItemsExceptYou = "TextClient/show_goaled_items_except";
     [Export] private Dictionary<MessageType, ChildLimiter> Containers = [];
     [Export] private Dictionary<MessageType, PackedScene> MessageScenes = [];
     [Export] private Array<ScrollFix> ScrollFixes = [];
@@ -181,6 +182,7 @@ public partial class TextClient : Control
                    .AddCheckBox("Show Timestamps", ShowTimestamps, true)
                    .AddCheckBox("Show Game Portraits", ShowGamePortraits, true)
                    .AddCheckBox("Hide Item Fallback Image", ItemEffect.FallbackSaveId)
+                   .AddCheckBox("Show Items Sent to Goaled Slots Excludes Your Sent Items", ShowGoaledItemsExceptYou)
                    .AddSeparator()
                    .AddLineEdit("Join Message", JoinMessage.SaveId, JoinMessage.Default, JoinMessage.Hint)
                    .AddSeparator()
@@ -311,7 +313,10 @@ public partial class TextClient : Control
             var leader = ConnectionController.LeaderClient!;
             var receiver = leader.PlayerNames[itemPacket.ReceivingPlayer];
             var finder = leader.PlayerNames[itemPacket.FindingPlayer];
-            if (!SaveType<bool>.Load(ShowGoaledItems, false) && leader.PlayerStates[itemPacket.ReceivingPlayer] is ArchipelagoClientState.ClientGoal) return;
+            if (!SaveType<bool>.Load(ShowGoaledItems, false) && leader.PlayerStates[itemPacket.ReceivingPlayer] is ArchipelagoClientState.ClientGoal)
+            {
+                if (!SaveType<bool>.Load(ShowGoaledItemsExceptYou, false) || !SlotView.ContainsSlot(finder)) return;
+            }
             if (SaveType<bool>.Load(ShowOnlyYou, false) && !SlotView.ContainsSlot(receiver)
                                                         && !SlotView.ContainsSlot(finder)) return;
         }
