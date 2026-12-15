@@ -197,7 +197,7 @@ public partial class SlotView : MarginContainer
                 var slotNumber = leader is not null ? leader.PlayerNames.IndexOf(realSlotName) : -1;
                 var isGoaled = leader is not null
                                && slotNumber is not -1
-                               && leader.PlayerStates[slotNumber] is ArchipelagoClientState.ClientGoal;
+                               && leader.PlayerStates?[slotNumber] is ArchipelagoClientState.ClientGoal;
 
                 switch (filterType)
                 {
