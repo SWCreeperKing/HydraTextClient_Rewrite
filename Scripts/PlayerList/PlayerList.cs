@@ -81,6 +81,13 @@ public partial class PlayerList : MarginContainer
         }
 
         var leader = ConnectionController.LeaderClient!;
+
+        if (leader?.PlayerStates is null)
+        {
+            Reset();
+            return;
+        }
+        
         var statuses = leader.PlayerStates[1..]; // start at 1 to skip server :p
         var newList = Items is null;
         Items ??= new PlayerItem[statuses.Length];

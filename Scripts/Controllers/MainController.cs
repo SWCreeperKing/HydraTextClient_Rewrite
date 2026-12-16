@@ -35,10 +35,8 @@ public partial class MainController : Control
 
     private ErrorDialog ErrorDialog;
 
-    private static MainController Singleton;
-
+    public static MainController Singleton;
     public static Theme GlobalTheme;
-
     public static event Action? OnSave;
     public static event Action? OnExit;
 

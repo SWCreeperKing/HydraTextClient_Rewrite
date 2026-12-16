@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using HydraTextClient.Scripts.Controllers;
@@ -18,18 +19,25 @@ public partial class Utilities : TabContainer
 
     public void OpenPage(string name)
     {
-        var client = ConnectionController.GetClient(name);
-        var page = UtilityPages[name] = SlotUtilScene.Instantiate<SlotUtility>();
-        page.SetupPlayer(client);
-        page.Name = name;
-        InventoryContainer.AddChild(page);
+        try
+        {
+            var client = ConnectionController.GetClient(name);
+            var page = UtilityPages[name] = SlotUtilScene.Instantiate<SlotUtility>();
+            page.SetupPlayer(client);
+            page.Name = name;
+            InventoryContainer.AddChild(page);
+        }
+        catch (Exception e) { MainController.ShowError(e); }
     }
 
     public void ClosePage(string name)
     {
-        var page = UtilityPages[name];
-        UtilityPages.Remove(name);
-        InventoryContainer.RemoveChild(page);
-        page.QueueFree();
+        try
+        {
+            if (!UtilityPages.Remove(name, out var page)) return;
+            InventoryContainer.RemoveChild(page);
+            page.QueueFree();
+        }
+        catch (Exception e) { MainController.ShowError(e); }
     }
 }

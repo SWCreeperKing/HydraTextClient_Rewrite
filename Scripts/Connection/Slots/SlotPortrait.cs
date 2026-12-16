@@ -135,32 +135,39 @@ public partial class SlotPortrait : TextureRect
 
             if (commands.Length == 0) return;
 
-            var popup = RunOnCommandPopup.Instantiate<RunOnConnect>();
-            popup.SetupEntries(
-                commands, toRun =>
-                {
-                    foreach (var entry in toRun)
+            try
+            {
+                var popup = RunOnCommandPopup.Instantiate<RunOnConnect>();
+                popup.SetupEntries(
+                    commands, toRun =>
                     {
-                        if (((ReadOnlyEntry)entry).Context is "{{web}}")
+                        foreach (var entry in toRun)
                         {
-                            OS.ShellOpen(entry.Executable);
-                            continue;
-                        }
+                            if (((ReadOnlyEntry)entry).Context is "{{web}}")
+                            {
+                                OS.ShellOpen(entry.Executable);
+                                continue;
+                            }
 
-                        SaveType<string>.Save($"PROG:HASH/{entry.Executable}", entry.Hash, false);
-                        var id = ExternalAppController.StartProcess(slot, entry);
-                        if (id is -1 or 404) return;
-                        switch (((ReadOnlyEntry)entry).Context)
-                        {
-                            case "{{mw}}": ConnectionController.ProcessIds.Add(id); break;
-                            case "{{hydra}}": break;
-                            default: ProcessIds.Add(id); break;
+                            SaveType<string>.Save($"PROG:HASH/{entry.Executable}", entry.Hash, false);
+                            var id = ExternalAppController.StartProcess(slot, entry);
+                            if (id is -1 or 404) return;
+                            switch (((ReadOnlyEntry)entry).Context)
+                            {
+                                case "{{mw}}": ConnectionController.ProcessIds.Add(id); break;
+                                case "{{hydra}}": break;
+                                default: ProcessIds.Add(id); break;
+                            }
                         }
                     }
-                }
-            );
-            GetParent().GetParent().CallDeferred("add_child", popup);
-            popup.CallDeferred("show");
+                );
+                MainController.Singleton.CallDeferred("add_child", popup);
+                popup.CallDeferred("show");
+            }
+            catch (Exception e)
+            {
+                MainController.ShowError(e);
+            }
         };
 
         OnDisconnect = (slot, _, _) =>

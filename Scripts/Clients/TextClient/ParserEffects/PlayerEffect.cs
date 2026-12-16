@@ -88,7 +88,11 @@ public class PlayerEffect : MessageParserEffect
         };
     }
 
-    public static void UpdatePlayerEffect() => OnUpdate?.Invoke();
+    public static void UpdatePlayerEffect()
+    {
+        try { OnUpdate?.Invoke(); }
+        catch (Exception e) { MainController.ShowError(e); }
+    }
 
     public static string PlayerName(int slot, bool isCopy, out string rawName)
     {

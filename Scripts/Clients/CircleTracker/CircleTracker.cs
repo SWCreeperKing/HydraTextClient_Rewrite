@@ -33,8 +33,16 @@ public partial class CircleTracker : Control
     public override void _Ready()
     {
         Singleton = this;
-        ConnectionController.OnClientConnection += (name, client, _) => AddButton(name, client);
-        ConnectionController.OnClientRemoved += (name, _, _) => RemoveButton(name);
+        ConnectionController.OnClientConnection += (name, client, _) =>
+        {
+            try { AddButton(name, client); }
+            catch (Exception e) { MainController.ShowError(e); }
+        };
+        ConnectionController.OnClientRemoved += (name, _, _) =>
+        {
+            try { RemoveButton(name); }
+            catch (Exception e) { MainController.ShowError(e); }
+        };
     }
 
     public void AddButton(string name, ApClient client)
