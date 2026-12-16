@@ -41,6 +41,7 @@ public static class GlobalThemeSettings
     public const string BoldItalicFont = "Main/BoldItalicFont";
     public const string ServerTimeoutTime = "Main/TimeoutTime";
     public const string DiscordEnabled = "Main/DiscordRPC";
+    public const string RichTextLabelThreaded = "Main/RTL/Threaded";
     public static event Action? OnImageLoadersReload;
     public static Font DefaultFont;
     public static Font DefaultBoldFont;
@@ -82,6 +83,7 @@ public static class GlobalThemeSettings
             {
                 tab.AddBrowseFile("Set Archipelago Folder", ApDir, FileDialog.FileModeEnum.OpenDir, [])
                    .AddLineEdit("Circle Tracker target", CircleTrackerFile, "ArchipelagoLauncherDebug", "DO NOT CHANGE UNLESS YOU KNOW WHAT YOU ARE DOING!!!")
+                   .AddCheckBox("Rich Text Label Multi-Threading\n(reduce loads but can cause hitches)\n(I think)", RichTextLabelThreaded)
                    .AddSeparator()
                    .AddSpinBox("Connection Timeout Timer (sec)", ServerTimeoutTime, 60)
                    .AddSeparator()

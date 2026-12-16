@@ -1,5 +1,6 @@
 ﻿using Godot;
 using HydraTextClient.Scripts.Controllers;
+using HydraTextClient.Scripts.Settings;
 using HydraTextClient.Scripts.Utility.Loaders;
 
 namespace HydraTextClient.Scripts.Utility.UIHelpers;
@@ -7,11 +8,12 @@ namespace HydraTextClient.Scripts.Utility.UIHelpers;
 public abstract partial class RichLabelInteractions : RichTextLabel
 {
     public bool MetaAdded;
-    
+
     public override void _EnterTree()
     {
         if (MetaAdded) return;
-        Threaded = true;
+        Threaded = SaveType<bool>.Load(GlobalThemeSettings.RichTextLabelThreaded, false);
+
         MetaAdded = true;
         MouseFilter = MouseFilterEnum.Pass;
         TextureFilter = TextureFilterEnum.Nearest;
@@ -60,12 +62,17 @@ public abstract partial class RichLabelInteractions : RichTextLabel
         switch (kind.ToLower())
         {
             case "text": margin.AddChild(CreateLabel(text)); break;
-            case "emote": margin.AddChild(CreateImage(EmoteLoader.Singleton.GetOrDef(text, CustomAssets.GetFallback))); break;
+            case "emote":
+                margin.AddChild(CreateImage(EmoteLoader.Singleton.GetOrDef(text, CustomAssets.GetFallback))); break;
             case "player":
                 var hasAlias = ConnectionController.GetPlayerInfo(
                     int.Parse(text), out var name, out var alias, out var game
                 );
-                margin.AddChild(CreateLabel($"Slot: #{int.Parse(text):###,###}\nPlayer: {name}\n{(hasAlias ? $"Alias: {alias}\n" : "")}Game: {game}"));
+                margin.AddChild(
+                    CreateLabel(
+                        $"Slot: #{int.Parse(text):###,###}\nPlayer: {name}\n{(hasAlias ? $"Alias: {alias}\n" : "")}Game: {game}"
+                    )
+                );
                 break;
         }
 

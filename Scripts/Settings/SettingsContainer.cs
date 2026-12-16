@@ -78,13 +78,13 @@ public partial class SettingsContainer : HSplitContainer
     }
 
     public SettingsContainer AddSpinBox(string text, string saveId, double def = 0, int col = 0,
-        Action<SpinBox>? extraConfig = null)
+        Action<SpinBox>? extraConfig = null, string hint = "")
     {
         SpinBox box = new();
         box.AllowGreater = true;
         extraConfig?.Invoke(box);
         Saver.BuildSavable(box, saveId, def);
-        this[col].AddChild(CreateBoxWithLabel(box, text, true, "", out _));
+        this[col].AddChild(CreateBoxWithLabel(box, text, true, hint, out _));
         return this;
     }
 
