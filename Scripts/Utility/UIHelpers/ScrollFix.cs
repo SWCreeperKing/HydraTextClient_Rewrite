@@ -6,7 +6,7 @@ public partial class ScrollFix : ScrollContainer
 {
     [Export] private Control ContentContainer;
     private ScrollBar ScrollBar;
-    private bool IsAtBottom;
+    private bool IsAtBottom = true;
     private bool ChildChanged;
 
     public override void _Ready()
@@ -25,6 +25,7 @@ public partial class ScrollFix : ScrollContainer
 
     public override void _Process(double delta)
     {
+        if (!IsVisibleInTree()) return;
         var isScrollAtBottom = ScrollBar.Value >= ScrollBar.MaxValue - Size.Y;
         if (IsAtBottom && ChildChanged) ScrollToBottom();
         if (isScrollAtBottom && ChildChanged) ScrollToBottom();
@@ -36,5 +37,6 @@ public partial class ScrollFix : ScrollContainer
     {
         ScrollVertical = (int)ScrollBar.MaxValue;
         ChildChanged = false;
+        IsAtBottom = true;
     }
 }
