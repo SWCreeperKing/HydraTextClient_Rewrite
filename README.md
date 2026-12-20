@@ -19,6 +19,17 @@
     - if you want to go further then you can probs do stuff with git to make sure you pull from source
   - run project (play button top right)
 
+# Your First Multiworld/Slot Connection
+
+1. Navigate to the `Multiworlds` tab (`Connection` → `Multiworlds`) and click the `Add Multiworld` button and put in the connection information
+  - You can either give the multiworld a name and click `Add/Override Multiworld` or override the temporary multiworld with `Override Temporary`
+2. In the `Multiworlds` tab set the multiworld by clicking the `Set` buttons, it says your currently selected multiworld above the `Add Multiworld` button
+3. Navigate to the `Slots` tab (`Connection` → `Slots`) and click the `Add New Slot` button
+  - You can worry about everything in this popup later, the only important part is the `Slot Name` input where you put in your slot's name
+  - Slots are **NOT** Deleted when a multiworld are, they are only deleted when you delete them
+  - You can right-click a slot to edit it
+4. In the `Slots` tab you can Left-Click on the slot you just created to connect to it 
+
 ### Support me and hydra's development on [Patreon](https://www.patreon.com/SW_CreeperKing)
 
 ## Features
