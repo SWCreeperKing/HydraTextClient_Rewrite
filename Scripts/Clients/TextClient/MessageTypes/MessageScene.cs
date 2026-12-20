@@ -16,6 +16,7 @@ public abstract partial class MessageScene : PanelContainer
     public Dictionary<string, string> CachedReplacement;
     internal Dictionary<string, Action<RichTextLabel, string[]>>? CompileEffects;
     private string MultiWorld;
+    private bool ReloadUi;
 
     public abstract void SetInternalPacket(IMessagePacket packetBase);
     public abstract void Reload();
@@ -23,6 +24,13 @@ public abstract partial class MessageScene : PanelContainer
     public abstract void RemoveEvents();
 
     public override void _Ready() => SetupMessage(false);
+
+    public override void _Process(double delta)
+    {
+        if (!ReloadUi) return;
+        ReloadUi = false;
+        Reload();
+    }
 
     public void SetPacket(IMessagePacket packetBase)
     {
@@ -41,7 +49,7 @@ public abstract partial class MessageScene : PanelContainer
     public void CallReload(bool _) => CallReload();
     public void CallReload(string _) => CallReload();
     public void CallReload(double _) => CallReload();
-    public void CallReload() => CallDeferred("Reload");
+    public void CallReload() => ReloadUi = true;
 
     public void SetupMessage(bool transform)
     {
@@ -54,11 +62,14 @@ public abstract partial class MessageScene : PanelContainer
     public virtual Dictionary<string, Action<RichTextLabel, string[]>> GetCompileEffects()
     {
         if (CompileEffects is not null) return CompileEffects;
-        return CompileEffects = MessageParser.CreateEffects(() => CallDeferred("Reload"));
+        return CompileEffects = MessageParser.CreateEffects(CallReload);
     }
 
-    public void UpdateFontSize(RichTextLabel label) => label.SetFontSizeOverride(SaveType<double>.Load(TextClient.FontSizeId, 20d));
-    public void UpdateFontSize(Label label) => label.SetFontSizeOverride(SaveType<double>.Load(TextClient.FontSizeId, 20d));
+    public void UpdateFontSize(RichTextLabel label)
+        => label.SetFontSizeOverride(SaveType<double>.Load(TextClient.FontSizeId, 20d));
+
+    public void UpdateFontSize(Label label)
+        => label.SetFontSizeOverride(SaveType<double>.Load(TextClient.FontSizeId, 20d));
 
     public override void _GuiInput(InputEvent @event)
     {

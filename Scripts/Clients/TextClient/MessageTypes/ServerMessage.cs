@@ -114,6 +114,6 @@ public partial class ServerMessage : AnimatedMessageScene
     public override Dictionary<string, Action<RichTextLabel, string[]>> GetCompileEffects()
     {
         if (CompileEffects is not null) return CompileEffects;
-        return CompileEffects = MessageParser.CreateEffects(() => CallDeferred("Reload"), "default", "hinttable");
+        return CompileEffects = MessageParser.CreateEffects(CallReload, "default", "hinttable");
     }
 }

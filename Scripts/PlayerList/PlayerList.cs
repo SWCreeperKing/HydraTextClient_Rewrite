@@ -14,6 +14,7 @@ public partial class PlayerList : MarginContainer
 
     private PlayerItem[]? Items;
     private Action<string, int, int>[]? CheckFunctions = null;
+    private bool RefreshUi;
 
     public override void _Ready()
     {
@@ -69,7 +70,14 @@ public partial class PlayerList : MarginContainer
         };
     }
 
-    public void Refresh() => CallDeferred("CallRefresh");
+    public void Refresh() => RefreshUi = true;
+
+    public override void _Process(double delta)
+    {
+        if (!RefreshUi) return;
+        RefreshUi = false;
+        CallRefresh();
+    }
 
     private void CallRefresh()
     {

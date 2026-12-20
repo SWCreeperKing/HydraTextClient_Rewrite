@@ -22,19 +22,17 @@ public partial class LoggerLabel : RichTextLabel
             ChildLimiter.QueueSaveId, d =>
             {
                 Logger.SetSize((int)d);
-                CallDeferred("Update");
+                RefreshUI = true;
             }
         );
     }
 
     public override void _Process(double delta)
     {
-        if (RefreshUI) Update();
+        if (!RefreshUI) return;
+        RefreshUI = false;
+        Update();
     }
 
-    public void Update()
-    {
-        Text = string.Join("\n", Logger.Messages);
-        RefreshUI = false;
-    }
+    public void Update() => Text = string.Join("\n", Logger.Messages);
 }

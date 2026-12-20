@@ -5,9 +5,9 @@ namespace HydraTextClient.Scripts.Utility.UIHelpers;
 
 public partial class ScrollFix : ScrollContainer
 {
-    [Export] private Control ContentContainer;
     private ScrollBar ScrollBar;
     private bool StickToBottom = true;
+    private bool UpdateScrollToBottom;
 
     public override void _Ready()
     {
@@ -16,10 +16,17 @@ public partial class ScrollFix : ScrollContainer
         ScrollBar.Changed += () =>
         {
             if (!StickToBottom) return;
-            CallDeferred("ScrollToBottom");
+            UpdateScrollToBottom = true;
         };
 
         ScrollBar.ValueChanged += _ => StickToBottom = ScrollVertical >= ScrollBar.MaxValue - ScrollBar.Page - 1;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!UpdateScrollToBottom) return;
+        UpdateScrollToBottom = false;
+        ScrollToBottom();
     }
 
     public void ScrollToBottom() => ScrollVertical = (int)Math.Ceiling(ScrollBar.MaxValue);

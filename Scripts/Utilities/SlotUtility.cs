@@ -94,7 +94,7 @@ public partial class SlotUtility : HSplitContainer
     {
         SaveType<double>.RemoveIndividualEvent(GlobalThemeSettings.GlobalFontSize, ItemListIconSize);
         GameItemImageLoader.OnReload -= ItemList.RefreshList;
-        Inventory.QueueFree();
+        Inventory?.QueueFree();
     }
 
     public override void _Process(double delta)
@@ -109,7 +109,7 @@ public partial class SlotUtility : HSplitContainer
         if (!Client.IsConnected)
         {
             HintInfo.Text = "";
-            HintProgress.SetTarget( 1);
+            HintProgress.SetTarget(1);
         }
         var costPercent = Client.HintCostPercent;
 
