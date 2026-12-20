@@ -282,58 +282,67 @@ public partial class TextClient : Control
 
     public override void _Process(double delta)
     {
-        if (MessageQueue.IsEmpty) return;
+        for (var i = 0; !MessageQueue.IsEmpty && i < 10;)
+        {
+            if (ProcessMessage()) i++;
+        }
+    }
+
+    private bool ProcessMessage()
+    {
+        if (MessageQueue.IsEmpty) return true;
 
         if (!ConnectionController.HasLeaderClient)
         {
             MessageQueue.Clear();
-            return;
+            return true;
         }
 
-        if (!MessageQueue.TryDequeue(out var messagePacket)) return;
+        if (!MessageQueue.TryDequeue(out var messagePacket)) return false;
         if (messagePacket.GetMsgType() is MessageType.ItemLog
             && messagePacket.GetPacket() is ItemPrintJsonPacket itemPacket)
         {
-            if (SaveType<FilterType>.TryGet(itemPacket.UID, out var filter) && !filter.ShowInItemLog) return;
+            if (SaveType<FilterType>.TryGet(itemPacket.UID, out var filter) && !filter.ShowInItemLog) return false;
             var flags = itemPacket.Item.Flags;
             if (flags.HasFlag(ItemFlags.Advancement))
             {
-                if (!SaveType<bool>.Load(ShowProgressive, true)) return;
+                if (!SaveType<bool>.Load(ShowProgressive, true)) return false;
             }
             else if (flags.HasFlag(ItemFlags.NeverExclude))
             {
-                if (!SaveType<bool>.Load(ShowUseful, true)) return;
+                if (!SaveType<bool>.Load(ShowUseful, true)) return false;
             }
             else if (flags.HasFlag(ItemFlags.Trap))
             {
-                if (!SaveType<bool>.Load(ShowTrap, true)) return;
+                if (!SaveType<bool>.Load(ShowTrap, true)) return false;
             }
-            else if (flags is ItemFlags.None && !SaveType<bool>.Load(ShowNormal, true)) return;
-            if (!ConnectionController.HasLeaderClient) return;
+            else if (flags is ItemFlags.None && !SaveType<bool>.Load(ShowNormal, true)) return false;
+            if (!ConnectionController.HasLeaderClient) return false;
             var leader = ConnectionController.LeaderClient!;
             var receiver = leader.PlayerNames[itemPacket.ReceivingPlayer];
             var finder = leader.PlayerNames[itemPacket.FindingPlayer];
             if (!SaveType<bool>.Load(ShowGoaledItems, false) && leader.PlayerStates[itemPacket.ReceivingPlayer] is ArchipelagoClientState.ClientGoal)
             {
-                if (!SaveType<bool>.Load(ShowGoaledItemsExceptYou, false) || !SlotView.ContainsSlot(finder)) return;
+                if (!SaveType<bool>.Load(ShowGoaledItemsExceptYou, false) || !SlotView.ContainsSlot(finder)) return false;
             }
             if (SaveType<bool>.Load(ShowOnlyYou, false) && !SlotView.ContainsSlot(receiver)
-                                                        && !SlotView.ContainsSlot(finder)) return;
+                                                        && !SlotView.ContainsSlot(finder)) return false;
         }
 
         if (messagePacket.GetMsgType() is MessageType.HintMessage
             && messagePacket.GetPacket() is HintPrintJsonPacket hintPacket)
         {
-            if (!SaveType<bool>.Load(ShowFoundHints, true) && hintPacket.Found!.Value) return;
+            if (!SaveType<bool>.Load(ShowFoundHints, true) && hintPacket.Found!.Value) return false;
         }
 
-        if (!MessageScenes.TryGetValue(messagePacket.GetMsgType(), out var scene)) return;
+        if (!MessageScenes.TryGetValue(messagePacket.GetMsgType(), out var scene)) return false;
 
         if (SaveType<bool>.Load(MessageTypeSendSaveIds[messagePacket.GetMsgType()], true))
             SendMessage(scene, messagePacket, MessageType.All);
         SendMessage(scene, messagePacket, messagePacket.GetMsgType());
+        return true;
     }
-
+    
     private void SendMessage(PackedScene scene, IMessagePacket messagePacket, MessageType containerType)
     {
         var msgScene = scene.Instantiate<MessageScene>();
