@@ -34,6 +34,8 @@ public partial class SlotView : MarginContainer
     private FuzzySearch SearchAlg = new();
     private Dictionary<string, SlotPortrait> Portraits = [];
     private string[] OrderedSlots = [];
+    private bool ToUpdateLeaderBox;
+    private bool ToReorganizeSlots;
 
     public override void _Ready()
     {
@@ -54,18 +56,16 @@ public partial class SlotView : MarginContainer
         };
         ConnectionController.OnClientConnection += (_, client, _) =>
         {
-            CallDeferred("ReOrganizeSlots");
-            CallDeferred("UpdateLeaderBox");
+            ToReorganizeSlots = ToUpdateLeaderBox = true;
             client.OnPlayerStateChanged += i =>
             {
                 if (i != client.PlayerSlot) return;
-                CallDeferred("ReOrganizeSlots");
+                ToReorganizeSlots = true;
             };
         };
-        ConnectionController.OnClientRemoved += (_, _, _) => CallDeferred("ReOrganizeSlots");
-        ConnectionController.OnClientRemoved += (_, _, _) => CallDeferred("UpdateLeaderBox");
-        ConnectionController.OnClientLeaderChanged += (_, _) => CallDeferred("UpdateLeaderBox");
-        PortraitUpdated += () => CallDeferred("ReOrganizeSlots");
+        ConnectionController.OnClientRemoved += (_, _, _) => ToReorganizeSlots = ToUpdateLeaderBox = true;
+        ConnectionController.OnClientLeaderChanged += (_, _) => ToUpdateLeaderBox = true;
+        PortraitUpdated += () => ToReorganizeSlots = true;
         SaveType<string>.AddIndividualEvent("CurrentMultiworld", _ => ReOrganizeSlots());
 
         ReOrganizeSlots();
@@ -73,7 +73,19 @@ public partial class SlotView : MarginContainer
     }
 
     public override void _Process(double delta)
-        => LeaderChanger.Disabled = ConnectionController.IsConnecting || ConnectionController.GetConnectionCooldown > 0;
+    {
+        LeaderChanger.Disabled = ConnectionController.IsConnecting || ConnectionController.GetConnectionCooldown > 0;
+
+        if (ToReorganizeSlots)
+        {
+            ToReorganizeSlots = false;
+            ReOrganizeSlots();
+        }
+        
+        if (!ToUpdateLeaderBox) return;
+        ToUpdateLeaderBox = false;
+        UpdateLeaderBox();
+    }
 
     public override void _GuiInput(InputEvent @event)
     {
