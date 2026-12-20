@@ -38,7 +38,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 offset_transform_enabled = true
 bbcode_enabled = true
-text = "Error 404 something happened???"
+text = "[Loading...]"
 fit_content = true
 script = ExtResource("4_3a52v")
 
