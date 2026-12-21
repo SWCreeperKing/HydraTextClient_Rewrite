@@ -70,7 +70,7 @@ public partial class CreateSlot : WindowSetter
         SaveType<SlotGameData>.Save(data.Name, data, true);
         ConnectionController.SetMultiworldName(data.Name, WorldSlotName.Text);
         ConnectionController.SetMultiworldPassword(data.Name, WorldPassword.Text);
-        if (data.Name.Trim() != LastSlotName) SaveType<SlotGameData>.Delete(LastSlotName);
+        if (data.Name.Trim() != LastSlotName && SaveType<SlotGameData>.ContainsKey(LastSlotName)) SaveType<SlotGameData>.Delete(LastSlotName);
         Close();
     }
 
