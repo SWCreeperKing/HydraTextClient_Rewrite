@@ -76,7 +76,12 @@ public partial class CircleTrackerLabel : VBoxContainer
         {
             StringBuilder sb = new();
 
-            var alignment = SaveType<int>.Load(HeaderAlignment, 0) switch { 1 => "left", 2 => "right", _ => "center", };
+            var rawAlign = SaveType<int>.Load(HeaderAlignment, 0);
+            var alignment = rawAlign switch { 1 => "left", 2 => "right", _ => "center", };
+            Folder.TitleAlignment = rawAlign switch
+            {
+                1 => HorizontalAlignment.Left, 2 => HorizontalAlignment.Right, _ => HorizontalAlignment.Center
+            };
 
             sb.Append('[').Append(alignment).Append("][font_size=")
               .Append(FontSize * (UniqueLocations.Length == 0 && UniqueEntrances.Length == 0 ? 1 : 2))
